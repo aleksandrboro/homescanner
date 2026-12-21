@@ -1,4 +1,5 @@
 .env
 homescanner-TZ.md
 *.db
-*.bin
+homescanner
+homescanner.exe
