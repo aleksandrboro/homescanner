@@ -58,7 +58,7 @@ Home Scanner выполняет несколько последовательн�
 
 ## Требования
 
-- Go версии 1.22 или новее;
+- Go версии 1.26.5 или новее;
 - доступ к локальной сети, которую нужно проверить;
 - Windows, Linux или macOS.
 
@@ -69,7 +69,7 @@ Home Scanner выполняет несколько последовательн�
 Клонируйте репозиторий:
 
 ```bash
-git clone https://github.com/<username>/homescanner.git
+git clone https://github.com/aleksandrboro/homescanner.git
 cd homescanner
 ```
 
@@ -91,7 +91,6 @@ go build -o homescanner.exe .
 go run . --help
 ```
 
-> Замените `<username>` на имя пользователя GitHub или адрес вашего репозитория.
 
 ## Использование
 
