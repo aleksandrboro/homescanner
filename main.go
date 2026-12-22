@@ -1,10 +1,11 @@
 package main
 
 import (
-	"fmt"
+	"os"
 
 	"github.com/aleksandrboro/homescanner/cmd"
 	"github.com/aleksandrboro/homescanner/cmd/scan"
+	"github.com/aleksandrboro/homescanner/logger"
 )
 
 func main() {
@@ -12,6 +13,7 @@ func main() {
 	scan.Init(rootCmd)
 
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Println(err)
+		logger.HaltOnErr(err)
+		os.Exit(1)
 	}
 }
