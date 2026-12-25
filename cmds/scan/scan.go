@@ -72,7 +72,7 @@ If no subnet is specified, it is detected automatically from the current network
 				network = addr
 			} else {
 				logger.Error(errors.New("unsupported subnet format"), "IPv6 is not supported")
-				return
+				os.Exit(1)
 			}
 		} else {
 			addr, err := findPrivateAddr(interfaces)
