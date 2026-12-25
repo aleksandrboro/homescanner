@@ -45,7 +45,7 @@ If no subnet is specified, it is detected automatically from the current network
 		interfaces, err := net.Interfaces()
 		if err != nil {
 			logger.Error(err, "failed to get interfaces")
-			return
+			os.Exit(1)
 		}
 
 		scanCtx, cancel := context.WithCancel(context.Background())
@@ -87,7 +87,7 @@ If no subnet is specified, it is detected automatically from the current network
 		ones, bits := network.Mask.Size()
 		if bits != 32 {
 			logger.Error(errors.New("invalid mask format"), "the mask must be 32 bits size")
-			return
+			os.Exit(1)
 		}
 
 		ipv4 := network.IP.To4()
