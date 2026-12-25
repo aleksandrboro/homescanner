@@ -34,10 +34,12 @@ If no subnet is specified, it is detected automatically from the current network
 	Run: func(cmd *cobra.Command, args []string) {
 		if concurrencyFlag <= 0 {
 			logger.Error(errors.New("concurrency flag must be greater than zero"))
+			return
 		}
 
 		if timeoutFlag <= 0 {
 			logger.Error(errors.New("timeout flag must be greater than zero"))
+			return
 		}
 
 		interfaces, err := net.Interfaces()
@@ -63,7 +65,7 @@ If no subnet is specified, it is detected automatically from the current network
 			_, addr, err := net.ParseCIDR(subnetFlag)
 			if err != nil {
 				logger.Error(err)
-				return
+				os.Exit(1)
 			}
 			if addr.IP.To4() != nil {
 				network = addr
@@ -146,8 +148,7 @@ If no subnet is specified, it is detected automatically from the current network
 			select {
 			case <-scanCtx.Done():
 				return
-			default:
-				ipSema <- struct{}{}
+			case ipSema <- struct{}{}:
 				wg.Go(func() {
 					defer func() {
 						<-ipSema
@@ -178,6 +179,7 @@ If no subnet is specified, it is detected automatically from the current network
 							mu.Lock()
 							select {
 							case <-ctx.Done():
+								mu.Unlock()
 								return
 							default:
 								validIPs = append(validIPs, ip)
@@ -201,7 +203,7 @@ If no subnet is specified, it is detected automatically from the current network
 		wg.Wait()
 		fmt.Println()
 
-		sort.Slice(ips, func(i, j int) bool {
+		sort.Slice(validIPs, func(i, j int) bool {
 			return binary.BigEndian.Uint32(ips[i].To4()) < binary.BigEndian.Uint32(ips[j].To4())
 		})
 
