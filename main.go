@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"github.com/aleksandrboro/homescanner/cmd"
-	"github.com/aleksandrboro/homescanner/cmd/scan"
+	cmd "github.com/aleksandrboro/homescanner/cmds"
+	"github.com/aleksandrboro/homescanner/cmds/scan"
 	"github.com/aleksandrboro/homescanner/logger"
 )
 
@@ -13,7 +13,7 @@ func main() {
 	scan.Init(rootCmd)
 
 	if err := rootCmd.Execute(); err != nil {
-		logger.HaltOnErr(err)
+		logger.Error(err)
 		os.Exit(1)
 	}
 }

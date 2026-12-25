@@ -15,7 +15,7 @@ var (
 )
 
 // HaltOnErr logs an error and exits if the error is non-nil.
-func HaltOnErr(err error, messages ...string) {
+func Error(err error, messages ...string) {
 	if err == nil {
 		return
 	}
@@ -26,7 +26,6 @@ func HaltOnErr(err error, messages ...string) {
 		message = fmt.Sprintf("%s: %s", message, strings.Join(messages, " "))
 	}
 	errorLogger.Printf("%s: %v", message, err)
-	os.Exit(1)
 }
 
 // Info logs an informational message.
