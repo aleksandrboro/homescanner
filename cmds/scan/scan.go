@@ -34,12 +34,12 @@ If no subnet is specified, it is detected automatically from the current network
 	Run: func(cmd *cobra.Command, args []string) {
 		if concurrencyFlag <= 0 {
 			logger.Error(errors.New("concurrency flag must be greater than zero"))
-			return
+			os.Exit(1)
 		}
 
 		if timeoutFlag <= 0 {
 			logger.Error(errors.New("timeout flag must be greater than zero"))
-			return
+			os.Exit(1)
 		}
 
 		interfaces, err := net.Interfaces()
@@ -57,6 +57,7 @@ If no subnet is specified, it is detected automatically from the current network
 			<-stop
 			logger.Info("stopped by CTRL+C")
 			cancel()
+			signal.Stop(stop)
 		}()
 
 		var network *net.IPNet
@@ -77,7 +78,7 @@ If no subnet is specified, it is detected automatically from the current network
 			addr, err := findPrivateAddr(interfaces)
 			if err != nil {
 				logger.Error(err, "failed to find private address")
-				return
+				os.Exit(1)
 			}
 
 			network = addr
@@ -184,8 +185,8 @@ If no subnet is specified, it is detected automatically from the current network
 							default:
 								validIPs = append(validIPs, ip)
 							}
-							mu.Unlock()
 							cancel()
+							mu.Unlock()
 						})
 					}
 
@@ -204,7 +205,7 @@ If no subnet is specified, it is detected automatically from the current network
 		fmt.Println()
 
 		sort.Slice(validIPs, func(i, j int) bool {
-			return binary.BigEndian.Uint32(ips[i].To4()) < binary.BigEndian.Uint32(ips[j].To4())
+			return binary.BigEndian.Uint32(validIPs[i].To4()) < binary.BigEndian.Uint32(validIPs[j].To4())
 		})
 
 		for _, ip := range validIPs {
