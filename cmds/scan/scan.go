@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -147,6 +148,13 @@ var (
 		873,   // rsync
 		37777, // Dahua DVR/NVR
 	}
+
+	dangerousPorts = map[int]bool{
+		21:   true,
+		23:   true,
+		445:  true,
+		3389: true,
+	}
 )
 
 var (
@@ -285,6 +293,7 @@ If no subnet is specified, it is detected automatically from the current network
 		}
 
 		validIPs := []net.IP{}
+		ipsPorts := make(map[string][]int)
 		ports, err := parsePortsFlag(portsFlag)
 		if err != nil {
 			logger.Error(err)
@@ -337,9 +346,11 @@ If no subnet is specified, it is detected automatically from the current network
 								mu.Unlock()
 								return
 							default:
-								validIPs = append(validIPs, ip)
+								if _, ok := ipsPorts[ip.To4().String()]; !ok {
+									validIPs = append(validIPs, ip)
+								}
+								ipsPorts[ip.To4().String()] = append(ipsPorts[ip.To4().String()], p)
 							}
-							cancel()
 							mu.Unlock()
 						})
 					}
@@ -362,8 +373,33 @@ If no subnet is specified, it is detected automatically from the current network
 			return binary.BigEndian.Uint32(validIPs[i].To4()) < binary.BigEndian.Uint32(validIPs[j].To4())
 		})
 
-		for _, ip := range validIPs {
-			fmt.Println(ip)
+		if len(validIPs) == 0 {
+			fmt.Println("no hosts with open ports found")
+		} else {
+			fmt.Printf("%-15s %s\n", "HOST", "OPEN PORTS")
+
+			hasDangerous := false
+
+			for _, ip := range validIPs {
+				ports := ipsPorts[ip.To4().String()]
+				slices.Sort(ports)
+
+				parts := make([]string, 0, len(ports))
+				for _, p := range ports {
+					part := strconv.Itoa(p)
+					if dangerousPorts[p] {
+						part += "!"
+						hasDangerous = true
+					}
+					parts = append(parts, part)
+				}
+
+				fmt.Printf("%-15s %s\n", ip.String(), strings.Join(parts, ", "))
+			}
+
+			if hasDangerous {
+				fmt.Println("! dangerous port")
+			}
 		}
 	},
 }
